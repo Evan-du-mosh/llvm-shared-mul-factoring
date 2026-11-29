@@ -7,10 +7,12 @@ from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-EXP_DIR = ROOT / "paper-source-and-experiments"
-OUT_DIR = ROOT / "figures"
-OUT_DIR.mkdir(exist_ok=True)
+OUT_DIR = Path(__file__).resolve().parent
+ROOT = OUT_DIR.parent
+EXP_DIR = ROOT / "experiments"
+LEGACY_EXP_DIR = ROOT / "paper-source-and-experiments"
+if not (EXP_DIR / "results.csv").is_file() and (LEGACY_EXP_DIR / "results.csv").is_file():
+    EXP_DIR = LEGACY_EXP_DIR
 
 
 def select_components(n, edges, pins):

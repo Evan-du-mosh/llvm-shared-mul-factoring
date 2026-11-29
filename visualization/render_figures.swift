@@ -731,15 +731,16 @@ func renderOracleChart(
 
 let args = CommandLine.arguments
 let rootDir = args.count > 1 ? args[1] : "."
-let jsonPath = "\(rootDir)/figures/chart_data.json"
+let jsonPath = "\(rootDir)/visualization/chart_data.json"
+let figuresDir = "\(rootDir)/paper/figures"
 let raw = try Data(contentsOf: URL(fileURLWithPath: jsonPath))
 let data = try JSONDecoder().decode(ChartData.self, from: raw)
 
-try renderFig2(data, outPath: "\(rootDir)/figures/fig2_total_savings.png")
-try renderFig3(data, outPath: "\(rootDir)/figures/fig3_family_savings.png")
-try renderFig4(data, outPath: "\(rootDir)/figures/fig4_reuse_matrix.png")
-try renderFig5(data, outPath: "\(rootDir)/figures/fig5_o2_attribution.png")
-try renderFig6(data, outPath: "\(rootDir)/figures/fig6_scaling_rate.png")
-try renderOracleChart(data: data, dist: data.oracle.opt_dist, xAxisLabel: "最优净节省指令数 Δ*", outPath: "\(rootDir)/figures/fig7_oracle_opt.png")
-try renderOracleChart(data: data, dist: data.oracle.gap_dist, xAxisLabel: "严格局部法相对最优解的遗漏指令数", outPath: "\(rootDir)/figures/fig8_oracle_local_gap.png")
+try renderFig2(data, outPath: "\(figuresDir)/fig2_total_savings.png")
+try renderFig3(data, outPath: "\(figuresDir)/fig3_family_savings.png")
+try renderFig4(data, outPath: "\(figuresDir)/fig4_reuse_matrix.png")
+try renderFig5(data, outPath: "\(figuresDir)/fig5_o2_attribution.png")
+try renderFig6(data, outPath: "\(figuresDir)/fig6_scaling_rate.png")
+try renderOracleChart(data: data, dist: data.oracle.opt_dist, xAxisLabel: "最优净节省指令数 Δ*", outPath: "\(figuresDir)/fig7_oracle_opt.png")
+try renderOracleChart(data: data, dist: data.oracle.gap_dist, xAxisLabel: "严格局部法相对最优解的遗漏指令数", outPath: "\(figuresDir)/fig8_oracle_local_gap.png")
 print("Rendered all 7 standalone minimalist figures successfully!")

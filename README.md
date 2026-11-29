@@ -65,6 +65,18 @@ python experiment.py
 
 ---
 
+## 复现表 1 的严格局部法统计
+
+在仓库根目录运行以下命令。脚本读取 `experiments/results.csv` 并重新穷举四顶点实例，将结果写入 `visualization/chart_data.json`。
+
+```bash
+python3 visualization/extract_data.py
+```
+
+`oracle.gap_dist` 按严格局部法与最优解的指令数差距统计实例。将正差距各项相加，无复用组有 16 个未达最优实例，含复用组有 3,313 个。
+
+---
+
 ## 编译论文 PDF
 
 进入 `paper/` 目录后，推荐使用 [Tectonic](https://tectonic-typesetting.github.io/) 自动完成 XeTeX 与 BibTeX 编译：
