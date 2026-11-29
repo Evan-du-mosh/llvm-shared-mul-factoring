@@ -1,0 +1,21 @@
+{
+  "llvmlite": "0.50.0",
+  "llvm": [
+    22,
+    1,
+    0
+  ],
+  "target": "x86_64-pc-windows-msvc",
+  "z3": "5.4.1",
+  "oracle_cases": 656,
+  "oracle_subsets": 10176,
+  "reuse_cases": 9520,
+  "reuse_subsets": 232256,
+  "bitvectors": {
+    "1": "unsat",
+    "8": "unsat",
+    "16": "unsat",
+    "32": "unsat",
+    "64": "unsat"
+  }
+}

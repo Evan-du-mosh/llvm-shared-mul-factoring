@@ -1,0 +1,649 @@
+\documentclass[acmsmall,screen,nonacm]{acmart}
+
+% --- 跨平台中文排版配置（XeLaTeX / Tectonic，统一衬线/无衬线字体家族） ---
+\usepackage{xeCJK}
+\IfFontExistsTF{Songti SC}{%
+  \setCJKmainfont{Songti SC}[UprightFont=* Regular, BoldFont=* Bold, ItalicFont=* Regular]
+  \setCJKsansfont{PingFang SC}[UprightFont=* Regular, BoldFont=* Semibold]
+  \setCJKmonofont{Songti SC}
+}{%
+  \IfFontExistsTF{SimSun}{%
+    \setCJKmainfont{SimSun}[AutoFakeBold=1.5, ItalicFont=SimSun]
+    \setCJKsansfont{Microsoft YaHei}
+    \setCJKmonofont{SimSun}
+  }{%
+    \setCJKmainfont{FandolSong}
+    \setCJKsansfont{FandolHei}
+    \setCJKmonofont{FandolSong}
+  }%
+}
+\xeCJKsetup{CJKecglue={\hskip 0.16em plus 0.08em minus 0.04em}}
+
+% --- 图表、代码与算法宏包（遵循 ACM acmart 官方宏包规范） ---
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{listings}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+
+% --- 统一克制的 ACM 学术配色（与插图一致，黑白打印友好） ---
+\definecolor{acmNavy}{HTML}{1D3E66}
+\definecolor{acmSlate}{HTML}{4A5568}
+\definecolor{acmBrick}{HTML}{9E2F2F}
+\definecolor{acmGray}{HTML}{6B7280}
+\definecolor{acmDark}{HTML}{1A1F24}
+\definecolor{codeBg}{HTML}{F8F9FB}
+\definecolor{codeRule}{HTML}{D5DAE1}
+
+% --- LLVM IR 代码样式（启用 texcl 支持中文注释） ---
+\lstdefinelanguage{LLVMIR}{
+  morekeywords={define,void,ptr,i32,i64,noundef,mul,add,getelementptr,store,align,ret},
+  sensitive=true,
+  morecomment=[l]{;},
+}
+\lstset{
+  language=LLVMIR,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries\color{acmNavy},
+  commentstyle=\normalfont\scriptsize\color{acmGray},
+  texcl=true,
+  columns=fullflexible,
+  keepspaces=true,
+  backgroundcolor=\color{codeBg},
+  frame=single,
+  rulecolor=\color{codeRule},
+  framesep=4pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=5pt,
+  belowskip=5pt,
+  showstringspaces=false,
+  breaklines=true
+}
+
+% --- 中文化标题与环境名称（保持 acmart 原生字号与行距） ---
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{图}
+\captionsetup[figure]{name=图, labelsep=quad}
+\captionsetup[table]{name=表, labelsep=quad}
+\captionsetup[lstlisting]{labelsep=quad}
+\renewcommand{\lstlistingname}{清单}
+\renewcommand{\algorithmcfname}{算法}
+\renewcommand{\proofname}{证明}
+
+\SetKwInput{KwIn}{输入}
+\SetKwInput{KwOut}{输出}
+\SetKw{KwAnd}{且}
+\SetKw{KwOr}{或}
+\SetKw{KwNot}{非}
+\SetKw{KwRet}{返回}
+
+\newtheorem{theorem_zh}{定理}
+
+\newcommand{\ir}[1]{\texttt{#1}}
+\newcommand{\gain}{\Delta}
+
+% --- 优化中文作者名与单位排版（解决 acmsmall 默认无衬线作者混排与英文 and 问题） ---
+\makeatletter
+\renewcommand\@authorfont{\fontsize{11.5}{15}\selectfont\rmfamily\bfseries\color{acmDark}}
+\renewcommand\@affiliationfont{\fontsize{9.2}{12.5}\selectfont\rmfamily\normalfont\color{acmSlate}}
+\def\@typeset@author@line{%
+  \ifx\@currentauthors\@empty\else
+    \par\noindent
+    {\def\and{\hspace{1.5em}}\@currentauthors}%
+    \def\@currentauthors{}%
+  \fi
+  \ifx\@currentaffiliations\@empty\else
+    \par\vspace{3.5pt}\noindent
+    {\@affiliationfont 南方科技大学计算机科学与工程系（CS323 编译原理课程研究报告），深圳，中国}\par
+    \def\@currentaffiliations{}%
+  \fi
+}
+\makeatother
+
+% --- 遵循 acmart 期刊版式（仅隐藏非 ACM 正式刊发的版权/引用栏，保留页码与页眉） ---
+\settopmatter{printacmref=false, printfolios=true}
+
+\begin{document}
+
+\title[共享乘法因式分解的批量窥孔优化研究]{基于图建模的共享乘法因式分解批量窥孔优化设计与实验分析}
+
+\author{杜一凡}
+\email{12411328@mail.sustech.edu.cn}
+\author{张颢严}
+\email{12412912@mail.sustech.edu.cn}
+\author{段雨皓}
+\email{12411327@mail.sustech.edu.cn}
+\affiliation{%
+  \institution{南方科技大学}
+  \department{计算机科学与工程系（CS323 编译原理课程研究报告）}
+  \city{深圳}
+  \country{中国}
+}
+\renewcommand{\shortauthors}{杜一凡、张颢严、段雨皓}
+\authorsaddresses{作者信息：杜一凡（\texttt{12411328@mail.sustech.edu.cn}）、张颢严（\texttt{12412912@mail.sustech.edu.cn}）、段雨皓（\texttt{12411327@mail.sustech.edu.cn}），南方科技大学计算机科学与工程系，深圳，中国}
+
+\begin{abstract}
+在现代优化编译器中，窥孔优化与指令合并主要针对基本块内相邻的少量指令进行局部代数化简，再借助死代码消除（DCE）删去不再被使用的旧指令。当基本块中多条加法指令共用相同的乘法结果 $kx_i$ 时，单独对其中一条加法提取公因子，往往无法立即删去被共用的旧乘法，导致按单条改写评估收益的局部策略停在原地。本文研究单个基本块内无溢出标志定宽标量整数运算的共享乘法因式分解（$kx_i + kx_j \to k(x_i + x_j)$）批量选择问题，并分析程序中已有独立存活输入和 $x_i + x_j$ 可直接复用时的最优判据。
+
+本文以无向简单图描述共享关系：旧乘法指令对应顶点，候选加法对应边，保留点集 $P$ 标出候选之外仍有其他用途的乘积，集合 $F$ 标出可直接复用已有输入和的边。在每条加法与乘法均计为单位成本的前提下，本文证明了两项结论：无复用边时，最大静态算术指令净节省量等于图中不含保留顶点的非孤立树分量个数，选中这些树分量的全部边即可达优；存在可复用边时，先选中全部 $F$，再在去除 $F$ 后的剩余图上套用同一树分量判据即可取得全局最优。据此设计的深度优先搜索（DFS）选择算法时间与空间复杂度均为 $O(|V|+|E|)$。
+
+为验证正确性与实际效果，本文开展了三组实验：（1）枚举 4 个顶点上全部 41 个无孤立点简单图及保留集、可复用边集组合（共 10{,}176 个实例、242{,}432 次子集求值），算法结果在全部实例上均与穷举最优值一致，而严格局部贪心法在含复用实例中有 34.80\% 未达最优；（2）利用 Z3 5.4.1 在 1、8、16、32 与 64 位位宽上核验了无溢出标志分配律恒等式的等价性；（3）构造覆盖 10 类图拓扑的 240 个单基本块 LLVM IR 测试函数，与 LLVM 22.1.0 的独立 \ir{InstCombine} 及关闭向量化后的标量 \ir{O2} 流水线对照。结果显示，在 168 个无复用函数上，LLVM 已达到与批量算法相同的算术指令数；在 72 个含可复用边函数上，独立 \ir{InstCombine} 逐例多留 1 条指令，标量 \ir{O2} 追回其中 44 例，其余 28 例仍各多留 1 条（占复用子集 \ir{O2} 总指令数的 2.28\%，占全部 240 个函数 \ir{O2} 总数的 0.77\%）。归因分析表明，这 28 个函数全部对应可复用边位于环或三角形分量的情形。对批量改写结果再次运行同一标量 \ir{O2}，全部 240 个函数的算术指令数保持不变。
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10011007.10011006.10011041</concept_id>
+       <concept_desc>Software and its engineering~Compilers</concept_desc>
+       <significance>500</significance>
+   </concept>
+   <concept>
+       <concept_id>10011007.10011006.10011041.10011047</concept_id>
+       <concept_desc>Software and its engineering~Source code generation</concept_desc>
+       <significance>300</significance>
+   </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Software and its engineering~Compilers}
+\ccsdesc[300]{Software and its engineering~Source code generation}
+
+\keywords{编译优化，窥孔优化，LLVM IR，静态单赋值，因式分解，公共子表达式复用}
+
+\maketitle
+
+% ============================================================================
+\section{引言}
+\label{sec:intro}
+% ============================================================================
+
+\subsection{研究背景与问题提出}
+
+在编译器中端与后端优化中，窥孔优化（peephole optimization）是一类经典的局部代码精简技术~\cite{mckeeman1965peephole,davidson1980po}。其基本思路是在局部指令窗口或数据流子图上寻找指令数更少的等价写法并加以替换，再由死代码消除（Dead Code Elimination, DCE）清理失去用途的旧指令。以 LLVM~\cite{lattner2004llvm} 为代表的现代编译器采用静态单赋值（Static Single Assignment, SSA）中间表示（LLVM IR）~\cite{cytron1991ssa}，中端核心遍次 \ir{InstCombine} 集成了大量代数化简与指令合并规则~\cite{llvm2026guide}。
+
+单看一条乘法分配律 $kx_0 + kx_1 \to k(x_0 + x_1)$，改写前为 2 条乘法和 1 条加法，改写后为 1 条加法和 1 条乘法，指令数直接由 3 降为 2。但在实际程序中，同一乘积结果常被多条指令共享。设基本块内已计算 $ka$、$kb$、$kc$ 三条乘法，并分别输出 $ka + kb$ 与 $kb + kc$。若仅将第一条加法改写为 $k(a + b)$，旧的 $ka$ 虽可删除，但 $kb$ 仍需保留给第二条加法，算术指令总数维持 5 条不变；仅改写第二条加法亦然。只有将两条加法一并改写，共享的 $kb$ 才能彻底释放，总算术指令数才由 5 条降至 4 条。
+
+针对单步改写无即时收益、多步协同才产生净节省的情形，工业界编译器通常引入启发式策略。LLVM 22.1.0 的 \ir{InstCombine} 在实现分配律折叠时，只要两个旧乘积中至少一侧仅有单次使用，便允许执行一次指令数持平的改写~\cite{llvm2026instcombine}，以期在后续迭代中连锁消去相邻指令。然而，当多个共享乘积首尾相连构成环（每个乘积均被使用两次），且基本块中已存在独立存活的输入和 $x_i + x_j$ 可供复用时，单用途启发式无法触发第一步改写。本文旨在刻画共享乘积结构下静态算术指令净节省的上界与最优选择判据，并定量评估现有 LLVM 标量优化流水线在各类结构上的覆盖能力与遗漏边界。
+
+\subsection{本文主要工作}
+
+本文围绕定宽标量整数的共享乘法因式分解完成了建模、算法设计与对照实验：
+\begin{enumerate}
+    \item \textbf{图论建模与线性时间选择算法}：将同一公共因子下的旧乘积与候选加法抽象为带保留点集 $P$ 和可复用边集 $F$ 的无向简单图，证明无复用与含复用两种情形下的最优选择判据（定理~\ref{thm:unit} 与定理~\ref{thm:reuse}），并给出时间与空间复杂度均为 $O(|V|+|E|)$ 的 DFS 批量选择算法。
+    \item \textbf{穷举核查与位向量等价性检验}：在 4 顶点无孤立点简单图全空间（10{,}176 个实例）上将算法输出与穷举最优值逐例核对，并借助 SMT 求解器 Z3 在 5 种整数位宽上核验无溢出标志分配律的代数等价性。
+    \item \textbf{面向 LLVM 22.1.0 的对照实验与归因}：构造覆盖 10 类图拓扑的 240 个单基本块 LLVM IR 测试函数，系统对照严格局部贪心、本文批量算法、独立 \ir{InstCombine} 与标量 \ir{O2} 流水线的静态算术指令数，并定位标量 \ir{O2} 在 28 个含复用环函数上遗漏优化的结构成因。
+\end{enumerate}
+
+全文组织如下：第~\ref{sec:bg} 节介绍 LLVM IR 背景并结合实例说明局部策略的局限；第~\ref{sec:model} 节给出使用图模型、最优性证明与线性时间算法；第~\ref{sec:method} 节说明验证方法与测试集构造；第~\ref{sec:eval} 节报告并分析实验结果；第~\ref{sec:discussion} 节讨论局限性与相关工作；第~\ref{sec:conclusion} 节总结全文。
+
+% ============================================================================
+\section{背景知识与问题示例}
+\label{sec:bg}
+% ============================================================================
+
+\subsection{LLVM IR、SSA 形式与指令合并简介}
+
+LLVM 采用前端—中端—后端三段式架构~\cite{lattner2004llvm}，与目标架构无关的中端优化均作用于统一的 LLVM IR。LLVM IR 遵循静态单赋值（SSA）形式~\cite{cytron1991ssa}，每个虚拟寄存器仅定义一次，编译器可沿定义—使用链（def-use chain）直接查询任一指令结果的全部使用者。
+
+在 LLVM 常规优化配置（如 \ir{-O2}）中，与本文最直接相关的中端遍次有三类：\ir{InstCombine} 依托工作表迭代化简局部算术与逻辑组合~\cite{llvm2026guide}；\ir{EarlyCSE} 与 \ir{GVN}（全局值编号）识别并复用重复计算的公共子表达式；死代码消除（DCE）清理失去全部使用者的无副作用指令。在 LLVM 语义中，不带 \ir{nsw}（无有符号溢出）或 \ir{nuw}（无无符号溢出）标志的定宽整数 \ir{add} 与 \ir{mul} 按位宽执行模 $2^w$ 截断算术~\cite{llvm2026langref}。因此，对任意位宽 $w \ge 1$，分配律恒等式
+\begin{equation}
+  (k \cdot x_i) + (k \cdot x_j) \equiv k \cdot (x_i + x_j) \pmod{2^w}
+  \label{eq:dist}
+\end{equation}
+恒成立。本文将讨论限定在已定义输入（带有 \ir{noundef} 属性）与无溢出标志的标量 \ir{add}/\ir{mul} 指令上，以排除 \ir{undef}、\ir{poison} 及溢出标志引发的精化语义差异~\cite{lopes2015alive}。
+
+\subsection{两类典型共享场景与局部策略局限}
+
+一条旧乘法能否在改写后被死代码消除删去，取决于其\emph{全部}使用者是否均已替换；只要尚存一处引用，该乘法就必须保留。图~\ref{fig:motivating} 给出了两类代表性共享拓扑。
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  node/.style={circle, fill=acmDark, inner sep=2.6pt},
+  edge/.style={draw=acmDark, line width=1.15pt},
+  reuse/.style={draw=acmBrick, dashed, line width=1.25pt},
+  lbl/.style={font=\small\color{acmDark}},
+  elbl/.style={font=\footnotesize\color{acmSlate}},
+  title/.style={font=\small\bfseries\color{acmDark}}
+]
+  % (a) 二边路径
+  \begin{scope}[xshift=0cm]
+    \node[node] (p0) at (0, 0) {};
+    \node[node] (p1) at (2.1, 1.35) {};
+    \node[node] (p2) at (4.2, 0) {};
+    \node[lbl, below=4pt of p0] {$m_0 = kx_0$};
+    \node[lbl, above=4pt of p1] {$m_1 = kx_1$};
+    \node[lbl, below=4pt of p2] {$m_2 = kx_2$};
+    \draw[edge] (p0) -- node[elbl, above left=-1pt] {$e_0$} (p1);
+    \draw[edge] (p1) -- node[elbl, above right=-1pt] {$e_1$} (p2);
+    \node[title] at (2.1, -0.95) {(a) 无复用二边路径（5 条 $\to$ 4 条）};
+  \end{scope}
+
+  % (b) 含可复用边三顶点环
+  \begin{scope}[xshift=6.5cm]
+    \node[node] (c0) at (0, 0) {};
+    \node[node] (c1) at (2.1, 1.35) {};
+    \node[node] (c2) at (4.2, 0) {};
+    \node[lbl, below=4pt of c0] {$m_0 = kx_0$};
+    \node[lbl, above=4pt of c1] {$m_1 = kx_1$};
+    \node[lbl, below=4pt of c2] {$m_2 = kx_2$};
+    \draw[edge] (c0) -- node[elbl, above left=-1pt] {$e_0$} (c1);
+    \draw[edge] (c1) -- node[elbl, above right=-1pt] {$e_1$} (c2);
+    \draw[reuse] (c0) -- node[font=\footnotesize\color{acmBrick}, above=2pt] {$e_2$（复用 $x_0+x_2$）} (c2);
+    \node[title] at (2.1, -0.95) {(b) 含可复用边三顶点环（7 条 $\to$ 6 条）};
+  \end{scope}
+\end{tikzpicture}
+\caption{两类典型共享乘积拓扑。（a）无复用二边路径需联合改写两条边方可净省 1 条指令；（b）三顶点环上底边 $e_2$ 复用已有输入和后，余下两条实线边构成路径，总指令数由 7 条降至 6 条。}
+\Description{Two-panel graph comparing an unpinned two-edge path and a three-vertex cycle with one reusable edge.}
+\label{fig:motivating}
+\end{figure}
+
+在图~\ref{fig:motivating}(a) 的二边路径中，基本块计算 $m_0 = kx_0$、$m_1 = kx_1$、$m_2 = kx_2$，并输出 $e_0: m_0 + m_1$ 与 $e_1: m_1 + m_2$。若优化策略要求每步改写必须严格减少指令数，则面对 $e_0$ 或 $e_1$ 时，单步替换仅能释放一个端点乘积而需新建一条加法，指令数保持 5 条，严格局部策略因此停滞。相比之下，LLVM 的 \ir{InstCombine} 放宽了单步门槛：只要候选加法的两侧乘积至少有一侧仅被使用一次（如端点 $m_0$），便先执行持平改写~\cite{llvm2026instcombine}；改写 $e_0$ 后 $m_1$ 的使用次数降至 1，后续迭代便可继续折叠 $e_1$，最终将算术指令由 5 条减至 4 条。
+
+图~\ref{fig:motivating}(b) 的三顶点环呈现了不同的情形，其改写前后的完整 LLVM IR 分别见清单~\ref{lst:cycle-before} 与清单~\ref{lst:cycle-after}。函数 \ir{@kernel} 中三个乘积 \ir{\%m0}、\ir{\%m1}、\ir{\%m2} 均被两条输出加法引用（使用次数均为 2），同时独立计算并输出了一条输入和 \ir{\%a2 = add i32 \%x0, \%x2}，原始程序共含 7 条算术指令（3 条 \ir{mul} 与 4 条 \ir{add}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.485\linewidth}
+\begin{lstlisting}[caption={改写前三顶点环 IR（7 条算术指令）。},label={lst:cycle-before}]
+define void @kernel(ptr %out,
+    i32 noundef %k, i32 noundef %x0,
+    i32 noundef %x1, i32 noundef %x2) {
+entry:
+  %m0 = mul i32 %k, %x0
+  %m1 = mul i32 %k, %x1
+  %m2 = mul i32 %k, %x2
+  %r0 = add i32 %m0, %m1
+  %r1 = add i32 %m1, %m2
+  %a2 = add i32 %x0, %x2   ; 已有输入和
+  %r2 = add i32 %m0, %m2   ; 对应底边 e2
+  ; 将 \%r0--\%r2 与 \%a2 存入 \%out[0..3]
+  ...
+  ret void
+}
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\begin{lstlisting}[caption={改写后三顶点环 IR（6 条算术指令）。},label={lst:cycle-after}]
+define void @kernel(ptr %out,
+    i32 noundef %k, i32 noundef %x0,
+    i32 noundef %x1, i32 noundef %x2) {
+entry:
+  %a0 = add i32 %x0, %x1
+  %r0 = mul i32 %k, %a0
+  %a1 = add i32 %x1, %x2
+  %r1 = mul i32 %k, %a1
+  %a2 = add i32 %x0, %x2   ; 直接复用
+  %r2 = mul i32 %k, %a2    ; 无需新建加法
+  ; 将 \%r0--\%r2 与 \%a2 存入 \%out[0..3]
+  ...
+  ret void
+}
+\end{lstlisting}
+\end{minipage}
+\end{figure}
+
+面对清单~\ref{lst:cycle-before}，单用途启发式与 CSE 遍次之间出现耦合阻塞：三个乘积的使用次数均为 2，无任一边满足“至少一侧单次使用”的条件；\ir{InstCombine} 尝试化简 \ir{\%x0 + \%x2} 时，因两者为独立函数参数而无法化简~\cite{llvm2026instcombine}，且该遍次不会在基本块内检索已存在的 \ir{\%a2 = add i32 \%x0, \%x2}；而后续 \ir{EarlyCSE} 或 \ir{GVN} 只有在重复加法已经生成后才能将其合并。若从全局选择出发，先复用 \ir{\%a2} 将 \ir{\%r2} 改写为 \ir{mul i32 \%k, \%a2}（不增加加法），环即断开为一条路径；再改写其余两边（清单~\ref{lst:cycle-after}），全部 3 条旧乘法得以删除，总算术指令数由 7 条降至 6 条。
+
+% ============================================================================
+\section{问题建模与线性时间选择算法}
+\label{sec:model}
+% ============================================================================
+
+本节建立共享乘法因式分解的无向图成本模型，证明无复用与含复用两类情形下的最优选择判据，并给出线性时间算法。
+
+\subsection{使用图模型与成本定义}
+
+考虑单个基本块中具有相同公共因子 $k$ 的一组乘积指令 $m_i = kx_i$（$i = 0, 1, \ldots, n-1$）以及一组候选加法 $m_i + m_j$。以无向简单图 $G = (V, E)$ 表示其共享关系：
+\begin{itemize}
+    \item 每个顶点 $i \in V$ 对应一条旧乘积 $m_i = kx_i$，且每个顶点至少关联一条候选边；
+    \item 每条无向边 $e = \{i, j\} \in E$ 对应一条候选加法 $m_i + m_j$，端点对互异，因此各边对应的旧加法与新建输入和 $x_i + x_j$ 均不重复；
+    \item 保留顶点集 $P \subseteq V$ 记录候选加法之外仍有其他用途（如直接写入输出数组）的乘积，属于 $P$ 的乘积不可删除；
+    \item 可复用边集 $F \subseteq E$ 记录满足如下条件的候选边：对应的输入和 $x_i + x_j$ 已以同类型、无溢出标志的 \ir{add} 指令在基本块内算出，支配改写位置，且在原程序中独立存活。
+\end{itemize}
+
+各候选加法仅读取两个原始乘积，改写后仅依赖基本块入口参数或已有无副作用输入和，彼此间不存在数据依赖。因此，对任意选中的边子集 $S \subseteq E$，均可逐一用同类型新值替换原加法、维持全部存储顺序不变，最后删除失去全部使用者的旧乘积；由式~\eqref{eq:dist}，批量改写对已定义输入保持程序语义等价。
+
+记 $\delta_G(v)$ 为图 $G$ 中与顶点 $v$ 关联的全部边集合。在改写方案 $S \subseteq E$ 下，顶点 $v$ 对应的旧乘积可删除，当且仅当 $v \notin P$ 且其全部关联边均属于 $S$。可删除的旧乘积集合为
+\begin{equation}
+  D(S) = \{\, v \in V \setminus P : \delta_G(v) \subseteq S \,\}.
+  \label{eq:dead}
+\end{equation}
+
+本文采用单位指令成本模型，将每条静态 \ir{add} 与 \ir{mul} 均计为 1 条指令（不计执行频率、机器指令延迟与寄存器压力）。每改写一条边 $e \in S$，原输出加法替换为一条新乘法，指令数相抵；增量成本来自是否需要新建输入和 $x_i + x_j$。若 $e \in F$，可直接复用既有加法，增量成本为 0；若 $e \in S \setminus F$，需新建 1 条加法，增量成本为 1。以不改写（$\gain(\varnothing) = 0$）为基线，方案 $S$ 的\textbf{静态算术指令净节省量}为
+\begin{equation}
+  \gain(S) = |D(S)| - |S \setminus F|.
+  \label{eq:profit}
+\end{equation}
+优化目标为在全部 $2^{|E|}$ 个边子集中求取使 $\gain(S)$ 最大的方案 $S^*$。
+
+\subsection{无复用情形的最优选择（\texorpdfstring{$F = \varnothing$}{F = empty}）}
+
+当不存在可复用输入和（$F = \varnothing$）时，$\gain(S) = |D(S)| - |S|$。最优改写集合完全由原图各连通分量的结构决定。
+
+\begin{theorem_zh}[无复用时的树分量判据]
+\label{thm:unit}
+当 $F = \varnothing$ 时，$\gain(S)$ 的最大值等于原图 $G$ 中不含保留顶点且至少含一条边的树分量个数；选中这些树分量的全部边即可达到最大值。
+\end{theorem_zh}
+
+\begin{proof}
+任取 $S \subseteq E$，将由 $S$ 及其端点诱导出的子图 $G[S]$ 分解为若干连通分量。由于原图 $G$ 无孤立顶点，任意可删除顶点 $v \in D(S)$ 必然关联至少一条 $S$ 中的边，从而全部落入 $G[S]$ 的连通分量中。
+
+对其中任一连通分量 $H = (V(H), E(H))$，其对净节省量的贡献为
+\[
+  \gain_H(S) = |D(S) \cap V(H)| - |E(H)|.
+\]
+连通性保证 $|E(H)| \ge |V(H)| - 1$，且 $|D(S) \cap V(H)| \le |V(H)|$，故
+\[
+  \gain_H(S) \le |V(H)| - (|V(H)| - 1) = 1.
+\]
+每个连通分量至多净省 1 条指令。取等号需同时满足两项条件：
+\begin{enumerate}
+    \item $|E(H)| = |V(H)| - 1$ 且 $E(H) \neq \varnothing$，即 $H$ 为非孤立树；
+    \item $|D(S) \cap V(H)| = |V(H)|$，即 $H$ 中所有顶点均可删除。由式~\eqref{eq:dead}，这些顶点既不在 $P$ 中，也不在原图 $G$ 中关联 $S$ 之外的边，因而 $H$ 必为 $G$ 的完整连通分量。
+\end{enumerate}
+由此得 $\gain(S)$ 不超过原图中无保留顶点的非孤立树分量总数。反之，选中全部此类树分量的所有边时，每个分量删去 $|V(H)|$ 个旧乘积、新建 $|V(H)| - 1$ 条输入和，净省 1 条指令，总收益恰达上界。
+\end{proof}
+
+由定理~\ref{thm:unit} 可直接推得两项结构推论：其一，含环连通分量以及含至少一个保留顶点的树，无论选取何种边子集，其净节省量均不超过 0；其二，只要无保留树至少包含 2 条边（如图~\ref{fig:motivating}(a) 的路径），单选任一边至多释放 1 个度为 1 的叶子，净节省量为 $1 - 1 = 0$，因而严格局部贪心法在路径、星形与随机树上均会停滞，仅能在互不相交的独立边上获益（单边删去 2 顶点，净省 $2 - 1 = 1$）。允许一侧单次使用时执行持平改写的策略（如 LLVM \ir{InstCombine}）则可自叶子向内逐层剥离，最终取得整棵树的收益。
+
+\subsection{存在可复用输入和时的推广（\texorpdfstring{$F \neq \varnothing$}{F != empty}）}
+
+当部分候选边存在独立存活的输入和（$F \neq \varnothing$）时，最优选择问题可归约为无复用情形。
+
+\begin{theorem_zh}[含复用时的剩余图判据]
+\label{thm:reuse}
+设 $F \subseteq E$ 为可复用边集合，去除 $F$ 后得到仅含付费边的剩余图 $G' = (V, E \setminus F)$。先选中全部可复用边 $F$，再在剩余图 $G'$ 中选中所有不含保留顶点的非孤立树分量的边，所得方案 $S^*$ 达到最大净节省量。
+\end{theorem_zh}
+
+\begin{proof}
+任取 $S \subseteq E$，令 $S' = S \cup F$。由于 $S \subseteq S'$，可删除乘积集合单调不减，即 $D(S) \subseteq D(S')$；同时补选的边均属于零增量成本的 $F$，付费边集合不变（$S' \setminus F = S \setminus F$）。代入式~\eqref{eq:profit} 得
+\[
+  \gain(S') = |D(S')| - |S' \setminus F| \ge |D(S)| - |S \setminus F| = \gain(S),
+\]
+因此必存在包含整个 $F$ 的最优解。固定选中 $F$ 后，式~\eqref{eq:dead} 只需检验剩余图 $G' = (V, E \setminus F)$ 中的关联付费边。在 $G'$ 中失去全部关联边且不在 $P$ 中的孤立顶点已可删除，其收益与后续选择无关；对其余仍有边的连通分量应用定理~\ref{thm:unit}，即得全局最优解。
+\end{proof}
+
+对照图~\ref{fig:motivating}(b) 的三顶点环：先选中可复用虚线边 $e_2 \in F$ 后，剩余图 $G'$ 仅余实线边 $e_0, e_1$，构成一条无保留顶点的路径，按定理~\ref{thm:reuse} 选中全部 3 条边即净省 1 条指令。此外，当可复用边两端均位于保留点或含环分量时，选与不选静态指令总数相同（仅指令形态不同）；本文按定理~\ref{thm:reuse} 统一选入全部可复用边作为规范解。
+
+\subsection{线性时间 DFS 选择算法}
+
+依据定理~\ref{thm:reuse}，只需扫描边集一次并以付费边构建邻接表，再在剩余图上执行深度优先搜索（DFS），统计各连通分量的顶点数、边数与保留标记即可（见算法~\ref{alg:select}）。
+
+\begin{algorithm}[t]
+\caption{共享乘法因式分解的批量选择算法}
+\label{alg:select}
+\KwIn{顶点数 $n = |V|$，边列表 $E = [e_0, \ldots, e_{m-1}]$，保留点集 $P$，可复用边索引集 $F$}
+\KwOut{最优改写边索引集合 $S^*$}
+$S^* \leftarrow F$\;
+初始化空邻接表 $\mathit{Adj}[0 \ldots n-1]$ 与访问标记 $\mathit{vis}[0 \ldots n-1] \leftarrow \mathbf{false}$\;
+\For{$idx \leftarrow 0$ \KwTo $m-1$}{
+    \If{$idx \notin F$}{
+        取 $e_{idx} = \{u, v\}$，分别将 $(v, idx)$ 加入 $\mathit{Adj}[u]$、$(u, idx)$ 加入 $\mathit{Adj}[v]$\;
+    }
+}
+\For{$s \leftarrow 0$ \KwTo $n-1$}{
+    \If{$\mathit{vis}[s]$ \KwOr $\mathit{Adj}[s] = \varnothing$}{\textbf{continue}\;}
+    $\mathit{stack} \leftarrow [s]$；$\mathit{vis}[s] \leftarrow \mathbf{true}$\;
+    $\mathit{vcnt} \leftarrow 0$；$\mathit{hasPin} \leftarrow \mathbf{false}$；$\mathit{compEdges} \leftarrow \varnothing$\;
+    \While{$\mathit{stack}$ 非空}{
+        $u \leftarrow \mathit{stack}.\mathrm{pop}()$；$\mathit{vcnt} \leftarrow \mathit{vcnt} + 1$\;
+        \If{$u \in P$}{$\mathit{hasPin} \leftarrow \mathbf{true}$\;}
+        \ForEach{$(v, idx) \in \mathit{Adj}[u]$}{
+            $\mathit{compEdges} \leftarrow \mathit{compEdges} \cup \{idx\}$\;
+            \If{$\neg\mathit{vis}[v]$}{
+                $\mathit{vis}[v] \leftarrow \mathbf{true}$；$\mathit{stack}.\mathrm{push}(v)$\;
+            }
+        }
+    }
+    \If{$|\mathit{compEdges}| = \mathit{vcnt} - 1$ \KwAnd $\neg\mathit{hasPin}$}{
+        $S^* \leftarrow S^* \cup \mathit{compEdges}$\;
+    }
+}
+\KwRet{$S^*$}\;
+\end{algorithm}
+
+建表过程遍历边集一次，随后 DFS 中每个顶点进出栈一次、每条付费边经两端各访问一次，选择阶段的时间与空间复杂度均为 $O(|V| + |E|)$。实际集成至基本块优化遍次时，还需线性扫描基本块指令，沿 def-use 链统计候选外的保留用途，并借助哈希表登记已有的 $x_i + x_j$ 以识别可复用边，整体仍保持线性期望时间。
+
+% ============================================================================
+\section{实验设计与验证方案}
+\label{sec:method}
+% ============================================================================
+
+实验在 Windows x86-64 平台（目标三元组 \ir{x86\_64-pc-windows-msvc}）上采用 Python 3.14 运行自动化脚本 \ir{experiment.py}，依赖 \ir{llvmlite 0.50.0}（内置 \textbf{LLVM 22.1.0}）与 SMT 求解器 \ir{z3-solver 5.4.1}~\cite{demoura2008z3}。实验包含独立正确性核查与 LLVM 对照测量两部分。
+
+\subsection{穷举最优性检验与 Z3 位向量检查}
+
+本文通过两项独立核查分别验证最优性与代数等价性：
+\begin{enumerate}
+    \item \textbf{四顶点全空间穷举检验}：在 4 个带标签顶点 $\{0,1,2,3\}$ 的 $2^6 = 64$ 个无向简单图中，去除含孤立顶点的图后余下全部 41 个简单图。对每个图枚举全部 $2^4 = 16$ 种保留点集 $P$ 与 $2^{|E|}$ 种可复用边集 $F$，并对每个实例遍历全部 $2^{|E|}$ 个选边子集求得真实最优净节省量，与算法~\ref{alg:select} 及严格局部贪心法逐例核对。无复用共 656 例（10{,}176 次子集求值），含复用共 9{,}520 例（232{,}256 次子集求值），总计 \textbf{10{,}176 个实例、242{,}432 次子集求值}。
+    \item \textbf{Z3 位向量代数验证}：调用 Z3 5.4.1 在 1、8、16、32、64 位五种位宽上声明位向量符号 $a, b, k$，将式~\eqref{eq:dist} 两端之差 $(ak + bk) - (a + b)k$ 按位向量多项式归一化并查询其是否可能非零，用以检验定宽模算术下的代数恒等式。
+\end{enumerate}
+
+\subsection{240 个合成 LLVM IR 测试函数构造}
+
+为精确控制乘积使用次数与可复用边位置，脚本生成了 \textbf{10 类图拓扑、每类 24 个函数、共计 240 个单基本块 LLVM IR 函数}。所有函数均使用带 \ir{noundef} 属性的 32 位标量整数参数，算术指令限定为不带 \ir{nsw}/\ir{nuw} 标志的 \ir{add} 与 \ir{mul}。每条候选边的结果、保留顶点对应的原乘积以及可复用边对应的已有输入和，均经由 \ir{getelementptr} 与 \ir{store} 写入输出数组 \ir{\%out} 的不同槽位，使指令存活与否完全由可观察输出决定。
+
+每类样例序号取 $s = 0, 1, \ldots, 23$，规模参数按 $n = 3 + (s \bmod 10) \in [3, 12]$ 循环取值；随机结构固定 Python 随机种子为 \ir{20261118} 以保证可复现。10 类样例分为 7 个无复用组（168 例）与 3 个含复用组（72 例）：
+\begin{itemize}
+    \item \textbf{无复用组（7 类）}：独立边（\ir{edge}，$n$ 条互不相交的边，$|V|=2n$）、路径（\ir{path}）、星形（\ir{star}）、随机递归树（\ir{tree}，顶点 $i$ 在 $0 \sim i-1$ 中均匀选取父节点）、环（\ir{cycle}，$n$ 顶点单圈）、带保留点的树（\ir{pinned}，随机树上随机标记 1 个保留点）以及混合图（\ir{mixed}，由 1 棵 $n$ 顶点随机树、1 个三角形环和 1 条含 1 个保留点的三顶点路径拼成，共 $n+6$ 顶点、$n+4$ 条边）；
+    \item \textbf{含复用组（3 类）}：分别复制环、带保留点的树与混合图的 24 个图实例，记为 \ir{reuse\_cycle}、\ir{reuse\_pinned} 与 \ir{reuse\_mixed}，将编号为 $s \bmod |E|$ 的边设为可复用边（$|F|=1$），并在 IR 中独立计算及输出该输入和。
+\end{itemize}
+
+\subsection{对比方案与统计口径}
+
+对全部 240 个函数统一统计标量 \ir{add} 与 \ir{mul} 指令条数之和，比较以下六组方案：
+\begin{enumerate}
+    \item \textbf{输入}：原始未优化 IR 的算术指令数；
+    \item \textbf{严格局部法}：按固定边序扫描，每次选取首条使式~\eqref{eq:profit} 严格递增的边，直至无可接受边；
+    \item \textbf{本文批量法}：按算法~\ref{alg:select} 选边并直接生成改写后的 IR；
+    \item \textbf{独立 \ir{InstCombine}}：对原始 IR 仅运行 LLVM 22.1.0 的 \ir{InstCombine} 遍次；
+    \item \textbf{标量 \ir{O2}}：对原始 IR 运行 LLVM 22.1.0 速度等级 2 的默认模块流水线，关闭循环向量化与 SLP 向量化以保持标量口径；
+    \item \textbf{批量后 \ir{O2}}：先执行本文批量改写，再运行同一标量 \ir{O2} 流水线。
+\end{enumerate}
+所有输入与输出 LLVM 模块均通过 \ir{module.verify()} 结构检查，批量法实测减少的指令数与式~\eqref{eq:profit} 逐例核对一致。实验不采集编译耗时与机器码运行时间。
+
+\smallskip
+\noindent\textbf{代码与复现数据可用性：}本文全部实验脚本（\ir{experiment.py}）、240 个测试函数的原始结果（\ir{results.csv}）、验证记录（\ir{validation.json}）、LLVM IR 示例及图表绘制脚本均已公开，可访问 \url{https://github.com/Evan-du-mosh/llvm-shared-mul-factoring} 获取并复现。
+
+\smallskip
+\noindent\textbf{研究与实验中的 AI 工具使用说明：}依据 ACM 作者署名与 AI 使用披露规范（ACM Policy on Authorship），本研究的核心问题界定、总体方案设计与结果分析均由作者主导完成，在数学建模梳理、最优性证明推演、自动化脚本 \ir{experiment.py} 编写及基于 \ir{results.csv} 绘制第~\ref{sec:eval} 节图表（图~\ref{fig:oracle-opt} 至图~\ref{fig:scaling}）的过程中部分使用了生成式 AI 工具（含 OpenAI Codex）辅助生成。全部推导结论及 10{,}176 个穷举实例、5 种位宽的 Z3 核查与 240 个 LLVM IR 函数实验均由作者审校并在本地完整复跑，与原始输出逐例核对一致。
+
+% ============================================================================
+\section{实验结果与分析}
+\label{sec:eval}
+% ============================================================================
+
+\subsection{四顶点穷举与 Z3 验证结果}
+
+Z3 位向量核查在 1、8、16、32、64 位五个位宽上均返回 \ir{unsat}，确认式~\eqref{eq:dist} 在所有测试位宽上成立。在四顶点全空间穷举测试中，算法~\ref{alg:select} 在全部 \textbf{10{,}176 个实例}上均与穷举最优值一致。表~\ref{tab:exhaustive} 与图~\ref{fig:oracle-opt}、图~\ref{fig:oracle-gap} 汇总了全空间最优收益与严格局部法的遗漏分布。
+
+\begin{table}[htbp]
+\caption{四顶点无孤立点全空间穷举核查统计（41 个简单图，共 10{,}176 个实例、242{,}432 次子集求值）。}
+\label{tab:exhaustive}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+实例分组 & 总实例数 & 有正收益实例 & 局部法未达最优 & 局部最大遗漏 & 本文失效率 \\
+\midrule
+无复用（$F = \varnothing$） & 656 & 37（5.64\%） & 16（2.44\%） & 1 条 & 0.00\% \\
+含复用（$F \neq \varnothing$） & 9{,}520 & 4{,}728（49.66\%） & 3{,}313（34.80\%） & 4 条 & 0.00\% \\
+\midrule
+\textbf{合计} & \textbf{10{,}176} & \textbf{4{,}765（46.83\%）} & \textbf{3{,}329（32.71\%）} & \textbf{4 条} & \textbf{0.00\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig7_oracle_opt.png}
+\caption{四顶点全空间穷举实例的最优净节省量分布。}
+\Description{Paired bar chart showing optimal net savings distribution across 656 no-reuse and 9,520 reuse four-vertex graph instances.}
+\label{fig:oracle-opt}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig8_oracle_local_gap.png}
+\caption{四顶点全空间穷举中严格局部法的遗漏指令数分布。}
+\Description{Paired bar chart showing missed instruction counts of the strictly local baseline across four-vertex graph instances.}
+\label{fig:oracle-gap}
+\end{figure}
+
+无复用情形下，656 个实例中仅 37 例（5.64\%）存在正净节省（3 例省 2 条、34 例省 1 条），严格局部法遗漏了其中 16 例（对应 4 顶点无保留点的 16 棵带标签树）。引入可复用边后，存在正净节省的实例比例增至 49.66\%（4{,}728 例，最大净省 4 条）；与此同时，严格局部法在 9{,}520 个含复用实例中有 3{,}313 例（34.80\%，占正收益实例的 70.07\%）未达最优，最大落后 4 条指令。这表明存在可复用表达式时，单步严格正收益判据会错失大量组合机会。
+
+\subsection{240 个 LLVM IR 函数的总体对照}
+
+表~\ref{tab:results} 汇总了 10 类共 240 个合成 LLVM IR 函数在六组方案下的静态算术指令总数与未达最优函数数；图~\ref{fig:total-savings} 与图~\ref{fig:family-savings} 分别展示总体及九类共享拓扑的净节省量对比。全部 240 个模块均通过结构校验，批量法实测节省量与式~\eqref{eq:profit} 逐例一致。
+
+\begin{table}[htbp]
+\caption{10 类合成测试函数（每类 24 例，共 240 例）的静态算术指令总数（\ir{add} 与 \ir{mul} 之和）及各方案相对批量最优的未达最优函数数。\ir{IC} 表示独立 \ir{InstCombine}，\ir{O2} 均关闭向量化。}
+\label{tab:results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lrrrrrrccc@{}}
+\toprule
+\multirow{2}{*}{测试类别} & \multicolumn{6}{c}{静态算术指令总数（条）} & \multicolumn{3}{c}{未达最优函数数} \\
+\cmidrule(lr){2-7} \cmidrule(l){8-10}
+ & 输入 & 局部 & 批量 & \ir{IC} & \ir{O2} & 批量+\ir{O2} & 局部 & \ir{IC} & \ir{O2} \\
+\midrule
+独立边（\ir{edge}） & 504 & 336 & 336 & 336 & 336 & 336 & 0 & 0 & 0 \\
+路径（\ir{path}） & 312 & 312 & 288 & 288 & 288 & 288 & 24 & 0 & 0 \\
+星形（\ir{star}） & 312 & 312 & 288 & 288 & 288 & 288 & 24 & 0 & 0 \\
+随机树（\ir{tree}） & 312 & 312 & 288 & 288 & 288 & 288 & 24 & 0 & 0 \\
+环（\ir{cycle}） & 336 & 336 & 336 & 336 & 336 & 336 & 0 & 0 & 0 \\
+保留点树（\ir{pinned}） & 312 & 312 & 312 & 312 & 312 & 312 & 0 & 0 & 0 \\
+混合图（\ir{mixed}） & 576 & 576 & 552 & 552 & 552 & 552 & 24 & 0 & 0 \\
+\cmidrule(r){1-10}
+\textbf{无复用小计（168 例）} & \textbf{2{,}664} & \textbf{2{,}496} & \textbf{2{,}400} & \textbf{2{,}400} & \textbf{2{,}400} & \textbf{2{,}400} & \textbf{96} & \textbf{0} & \textbf{0} \\
+\midrule
+复用环（\ir{reuse\_cycle}） & 360 & 360 & 336 & 360 & 360 & 336 & 24 & 24 & 24 \\
+复用保留树（\ir{reuse\_pinned}） & 336 & 318 & 312 & 336 & 312 & 312 & 6 & 24 & 0 \\
+复用混合图（\ir{reuse\_mixed}） & 600 & 584 & 552 & 576 & 556 & 552 & 23 & 24 & 4 \\
+\cmidrule(r){1-10}
+\textbf{含复用小计（72 例）} & \textbf{1{,}296} & \textbf{1{,}262} & \textbf{1{,}200} & \textbf{1{,}272} & \textbf{1{,}228} & \textbf{1{,}200} & \textbf{53} & \textbf{72} & \textbf{28} \\
+\midrule
+\textbf{总计（240 例）} & \textbf{3{,}960} & \textbf{3{,}758} & \textbf{3{,}600} & \textbf{3{,}672} & \textbf{3{,}628} & \textbf{3{,}600} & \textbf{149} & \textbf{72} & \textbf{28} \\
+\textbf{净节省指令数} & --- & \textbf{202} & \textbf{360} & \textbf{288} & \textbf{332} & \textbf{360} & --- & --- & --- \\
+\textbf{相对输入减少比例} & --- & \textbf{5.10\%} & \textbf{9.09\%} & \textbf{7.27\%} & \textbf{8.38\%} & \textbf{9.09\%} & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.68\linewidth]{figures/fig2_total_savings.png}
+\caption{240 个函数的总净节省算术指令数对比。}
+\Description{Bar chart comparing total net arithmetic instruction savings across four optimization strategies on all 240 functions.}
+\label{fig:total-savings}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\linewidth]{figures/fig3_family_savings.png}
+\caption{九类共享乘积拓扑的分项净节省量对比（独立边组四策略均省 168 条）。}
+\Description{Horizontal grouped bar chart comparing net arithmetic instruction savings across nine shared-product topologies.}
+\label{fig:family-savings}
+\end{figure}
+
+结合表~\ref{tab:results} 及图~\ref{fig:total-savings}、图~\ref{fig:family-savings}，主要实验观察如下：
+\begin{itemize}
+    \item \textbf{批量法与严格局部法对照}：全部 240 个函数输入共 3{,}960 条算术指令，严格局部法减至 3{,}758 条（省 202 条，5.10\%），批量法减至 3{,}600 条（省 360 条，9.09\%），多消除的 158 条分布在 149 个函数中（140 个各多省 1 条、9 个各多省 2 条、91 个持平）。在无复用组中，严格局部法仅在独立边组取得收益。在 \ir{reuse\_pinned} 组中，严格局部法有 18 例达优、6 例遗漏（$s \in \{4, 12, 14, 15, 16, 22\}$）：当可复用边恰好关联一个度为 1 且非保留的叶子时，单改该零成本边即可释放该叶子（单步收益 $+1$）；而被遗漏的 6 例要么两端度数均 $\ge 2$（$s \in \{12,14,15,16\}$），要么唯一的度 1 端点恰为保留顶点（$s=4, 22$），单步收益为 0 因而停滞。
+    \item \textbf{无复用组上 LLVM 已有优化完全覆盖}：在 168 个无复用函数上，独立 \ir{InstCombine}、标量 \ir{O2} 与批量法的指令计数逐例相同（均为 2{,}400 条），与第~\ref{sec:bg} 节的叶子传播机制一致。
+    \item \textbf{含复用组上的差异与幂等性}：在 72 个含复用函数上，独立 \ir{InstCombine} 逐例比批量法多留 1 条指令（1{,}272 条对 1{,}200 条）；标量 \ir{O2} 追回其中 44 例（全部 24 个 \ir{reuse\_pinned} 与 20 个 \ir{reuse\_mixed}），在其余 28 个函数上仍各多留 1 条（1{,}228 条对 1{,}200 条）。按标量 \ir{O2} 输出计算，额外减少的 28 条在含复用子集占 2.28\%，在全部 240 个函数占 0.77\%。对批量改写结果再次运行同一标量 \ir{O2}，全部 240 个函数的算术指令数保持 3{,}600 条不变，既无回退也无同类遗漏。
+\end{itemize}
+
+\subsection{28 个标量 \ir{O2} 遗漏样例的归因分析}
+
+为定位标量 \ir{O2} 在三类含复用组上的差异来源，本文按可复用边 $e_{s \bmod |E|}$ 所在的连通分量类型对 72 个函数逐一核查，逐例多余指令数与分量统计分别见图~\ref{fig:reuse-matrix} 和图~\ref{fig:o2-attribution}。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{figures/fig4_reuse_matrix.png}
+\caption{72 个含可复用边函数的逐例多余指令数矩阵。}
+\Description{Heatmap matrix of per-sample excess instructions over batch optimal for all 72 reuse functions.}
+\label{fig:reuse-matrix}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.76\linewidth]{figures/fig5_o2_attribution.png}
+\caption{72 个含可复用边函数按分量类型划分的标量 O2 表现。}
+\Description{Horizontal bar chart attributing all 72 reuse functions by component type, showing all 28 Scalar O2 misses occur on cycle components.}
+\label{fig:o2-attribution}
+\end{figure}
+
+在 24 个 \ir{reuse\_mixed} 样例中，可复用边落于随机树分量的 19 例与落于带保留点路径的 1 例（$s=20$）均与批量法持平；落于三角形环分量的 4 例（$s=10, 11, 21, 22$）则全部多留 1 条指令。连同 24 个 \ir{reuse\_cycle}，全部 28 个标量 \ir{O2} 遗漏函数均对应\textbf{可复用边位于环分量}的结构，而 44 个可复用边位于非环分量的函数则全部由标量 \ir{O2} 追平。
+
+结合 LLVM 多遍次流水线机制，该分化源于遍次交互顺序：当可复用边位于树或保留点路径上时，顶点数 $\ge 3$ 的树至少包含 2 个度为 1 的叶子，单保留点配置下必存在至少一个未保留叶子。于是 \ir{InstCombine} 可自该叶子出发，借助单用途条件沿树边连续执行持平改写，在改写可复用边时新建输入和 \ir{add \%x\_u, \%x\_v}；随后的 \ir{EarlyCSE} 或 \ir{GVN} 识别出该新建加法与原程序已有输入和等价并予以合并，从而兑现净节省。反之，当可复用边位于环上时，环中各顶点初始使用次数均为 2，无度为 1 的叶子可供 \ir{InstCombine} 启动改写，后续 CSE 遍次亦无冗余加法可供合并，导致这 28 个样例未能触发优化。
+
+\subsection{指令减少比例随图规模的变化}
+
+图~\ref{fig:scaling} 给出了代表性拓扑的批量法相对指令节省率随规模参数 $n \in [3, 12]$ 的变化趋势。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.74\linewidth]{figures/fig6_scaling_rate.png}
+\caption{代表性拓扑的批量法相对指令节省率随规模 $n$ 的变化。}
+\Description{Line chart of relative arithmetic instruction reduction percentage versus graph size parameter n from 3 to 12.}
+\label{fig:scaling}
+\end{figure}
+
+由定理~\ref{thm:unit} 与定理~\ref{thm:reuse} 可直接写出各类拓扑的相对节省率闭式表达：独立边组含 $n$ 个分量，输入 $3n$ 条、净省 $n$ 条，节省率恒为 $33.33\%$；单棵无复用树（路径、星形、随机树）输入 $2n-1$ 条、净省 1 条，节省率为 $\frac{1}{2n-1}$（由 $n=3$ 时的 $20.00\%$ 降至 $n=12$ 时的 $4.35\%$）；可复用保留点树与可复用环各含 1 个可省分量，节省率分别为 $\frac{1}{2n}$ 与 $\frac{1}{2n+1}$（可复用环由 $14.29\%$ 降至 $4.00\%$）；可复用混合图输入 $2n+11$ 条、净省 2 条，节省率为 $\frac{2}{2n+11}$。由 $\frac{2}{2n+11} > \frac{1}{2n-1}$ 得 $n > 6.5$，故自 $n=7$ 起，可复用混合图的相对节省率（$8.00\%$）高于单树拓扑（$7.69\%$），与图~\ref{fig:scaling} 曲线吻合。这表明单个连通分量无论规模多大至多净省 1 条指令，相对收益主要取决于独立小分量的数量。
+
+% ============================================================================
+\section{局限性讨论与相关工作}
+\label{sec:discussion}
+% ============================================================================
+
+\subsection{本实验的局限性}
+
+本文模型与实验在以下四个方面存在边界约束：
+\begin{enumerate}
+    \item \textbf{成本模型较为简化}：静态 \ir{add} 与 \ir{mul} 均按 1 条指令计价，未区分乘法与加法在真实处理器上的执行延迟差异，也未测量关键路径长度、寄存器压力、编译耗时及机器码运行时间。
+    \item \textbf{测试语料为人工合成的单基本块函数}：240 个函数限定为单一公共因子 $k$、无溢出标志运算与互异端点对，便于控制变量分析，但未在 SPEC CPU 或真实开源工程中统计含可复用输入和的共享环出现频率。
+    \item \textbf{未涵盖复杂基本块与跨块控制流}：一般基本块中不同公共因子组会共享新指令，同一加法也可能同时匹配多条规则；跨基本块复用还受支配关系、执行频率与循环外提约束。
+    \item \textbf{实验环境范围有限}：对照仅覆盖 Windows 平台下 LLVM 22.1.0 的独立 \ir{InstCombine} 与关闭向量化的标量 \ir{O2} 流水线，未对标量 \ir{O2} 内部各单独遍次逐一插桩，也未扩展至 GCC 或其他 LLVM 版本。
+\end{enumerate}
+
+\subsection{相关工作}
+
+本文与编译优化领域的四类工作密切相关：
+\begin{itemize}
+    \item \textbf{窥孔优化与指令合并}：McKeeman~\cite{mckeeman1965peephole} 提出通过局部窗口消除冗余指令，Davidson 与 Fraser~\cite{davidson1980po} 进一步构建了可重定向窥孔优化器 PO。现代 LLVM~\cite{lattner2004llvm} 的 \ir{InstCombine} 在 SSA~\cite{cytron1991ssa} 表示上维护大量局部化简规则，并借助单用途检查防止指令数膨胀~\cite{llvm2026guide,llvm2026instcombine}。本文聚焦其中的分配律规则，刻画了多输出共享乘积时的全局选择结构。
+    \item \textbf{代数重排、因式分解与公共子表达式消除}：Briggs 与 Cooper~\cite{briggs1994pre} 结合重排与值编号消除部分冗余；在算术电路与多项式优化领域，Hosangadi 等人~\cite{hosangadi2006factoring} 联合代数因式分解与公共子表达式消除以减少乘加次数，但一般多项式分解属于组合难题，依赖启发式求解。本文限定的同一公共因子二元共享模型结构规整，可在线性时间内获得精确最优解。
+    \item \textbf{超优化与等式饱和}：Souper~\cite{sasnauskas2017souper} 利用 SMT 求解器从 LLVM 整数 SSA 表达式自动合成窥孔规则；Tate 等人~\cite{tate2009eqsat} 提出的等式饱和与 Willsey 等人~\cite{willsey2021egg} 开发的 \ir{egg} 框架通过等价图（e-graph）表达多种等价形态并按代价函数抽取。在本文固定的二元共享候选空间下，一次线性连通分量遍历即可直接求得最优子集。
+    \item \textbf{窥孔优化的形式化验证}：针对 LLVM IR 中的溢出标志与未定义行为，Alive~\cite{lopes2015alive} 与 Alive2~\cite{lopes2021alive2} 基于 Z3~\cite{demoura2008z3} 自动检验改写的精化正确性。本文在无溢出标志与 \ir{noundef} 输入前提下用 Z3 核对了多宽度位向量恒等式；扩展至携带 \ir{nsw}/\ir{nuw} 标志的一般指令时可借助 Alive2 验证。
+\end{itemize}
+
+% ============================================================================
+\section{结论}
+\label{sec:conclusion}
+% ============================================================================
+
+共享标量乘法因式分解能否减少静态算术指令数，由旧乘积的其余用途与输入和复用关系共同决定。通过构建带保留点集 $P$ 与可复用边集 $F$ 的使用图，本文证明在单位指令成本模型下，先选中全部可复用边 $F$、再在剩余图 $G'=(V, E\setminus F)$ 中选中所有不含保留顶点的非孤立树分量，可在 $O(|V|+|E|)$ 时间内得到全局最优解。
+
+四顶点全空间 10{,}176 个实例的穷举核对与五种位宽的 Z3 检验验证了算法的最优性与代数等价性。在 240 个合成 LLVM IR 函数上与 LLVM 22.1.0 的对照实验表明：在 168 个无复用函数上，现有 \ir{InstCombine} 与标量 \ir{O2} 已通过单用途传播达到同等指令数；在 72 个含可复用边函数上，标量 \ir{O2} 借助后续 CSE 追回了全部 44 个非环样例，但在全部 28 个可复用边位于环分量的函数上各多留 1 条算术指令；先经本文批量改写再运行标量 \ir{O2}，全部 240 个函数均稳定保持最优计数。
+
+% ============================================================================
+\section*{AI 工具使用与作者责任声明}
+% ============================================================================
+
+本研究由署名作者主导完成核心设计、验证与分析，在数学建模与证明梳理、实验脚本、图表绘制及行文排版等环节部分使用了生成式 AI 工具辅助生成（详见第~\ref{sec:method} 节说明）。依据 ACM 作者署名政策，AI 工具不具备作者资格，本文全部推导、实验核验与结论均由署名作者审核确认并承担全部责任。
+
+\begingroup
+\raggedright
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\endgroup
+
+\end{document}
